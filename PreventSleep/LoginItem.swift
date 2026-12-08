@@ -1,20 +1,68 @@
 import ServiceManagement
 
-/// Wraps `SMAppService` so the app can register itself as a login item.
-enum LoginItem {
-    static var isEnabled: Bool {
-        SMAppService.mainApp.status == .enabled
+/// Injectable wrapper around `SMAppService` so login-item behaviour can be tested.
+protocol LoginItemService {
+    var status: SMAppService.Status { get }
+    func register() throws
+    func unregister() throws
+}
+
+struct SystemLoginItemService: LoginItemService {
+    var status: SMAppService.Status {
+        SMAppService.mainApp.status
     }
 
-    static func setEnabled(_ enabled: Bool) throws {
-        if enabled {
-            try SMAppService.mainApp.register()
-        } else {
-            try SMAppService.mainApp.unregister()
+    func register() throws {
+        try SMAppService.mainApp.register()
+    }
+
+    func unregister() throws {
+        try SMAppService.mainApp.unregister()
+    }
+}
+
+/// Small controller around the app's login-item registration.
+final class LoginItem {
+    enum State: Equatable {
+        case enabled
+        case disabled
+        case requiresApproval
+    }
+
+    private let service: LoginItemService
+
+    init(service: LoginItemService = SystemLoginItemService()) {
+        self.service = service
+    }
+
+    var state: State {
+        switch service.status {
+        case .enabled:
+            return .enabled
+        case .requiresApproval:
+            return .requiresApproval
+        default:
+            return .disabled
         }
     }
 
-    static func toggle() throws {
+    var isEnabled: Bool {
+        state == .enabled
+    }
+
+    var needsApproval: Bool {
+        state == .requiresApproval
+    }
+
+    func setEnabled(_ enabled: Bool) throws {
+        if enabled {
+            try service.register()
+        } else {
+            try service.unregister()
+        }
+    }
+
+    func toggle() throws {
         try setEnabled(!isEnabled)
     }
 }

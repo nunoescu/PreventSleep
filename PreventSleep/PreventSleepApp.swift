@@ -22,22 +22,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem!
     private let sleepPreventer = SleepPreventer()
-
-    private var stopTimer: Timer?
-    private var countdownTimer: Timer?
-    private var deadline: Date?
+    private let sessionTimer = SessionTimer()
+    private let loginItemManager = LoginItem()
 
     private let statusTextItem = NSMenuItem(title: "Awake: OFF", action: nil, keyEquivalent: "")
     private lazy var toggleItem = NSMenuItem(
         title: "Keep Mac Awake",
         action: #selector(toggleSleep),
-        keyEquivalent: ""
+        keyEquivalent: "t"
     )
-    private lazy var loginItem = NSMenuItem(
+    private lazy var loginMenuItem = NSMenuItem(
         title: "Start at Login",
         action: #selector(toggleLoginItem),
         keyEquivalent: ""
     )
+
+    override init() {
+        super.init()
+        sessionTimer.onTick = { [weak self] in
+            self?.updateMenu()
+        }
+        sessionTimer.onExpire = { [weak self] in
+            self?.stopSession()
+        }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -50,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        invalidateTimers()
+        sessionTimer.stop()
         sleepPreventer.stop()
     }
 
@@ -62,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
 
         toggleItem.target = self
+        toggleItem.keyEquivalentModifierMask = [.command]
         menu.addItem(toggleItem)
 
         let durationItem = NSMenuItem(title: "Keep Awake For", action: nil, keyEquivalent: "")
@@ -81,8 +90,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        loginItem.target = self
-        menu.addItem(loginItem)
+        loginMenuItem.target = self
+        menu.addItem(loginMenuItem)
         menu.addItem(.separator())
 
         let aboutItem = NSMenuItem(
@@ -121,27 +130,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        invalidateTimers()
-        deadline = Date().addingTimeInterval(interval)
-
-        let stop = Timer(timeInterval: interval, repeats: false) { [weak self] _ in
-            self?.stopSession()
-        }
-        RunLoop.main.add(stop, forMode: .common)
-        stopTimer = stop
-
-        let countdown = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            self?.updateMenu()
-        }
-        RunLoop.main.add(countdown, forMode: .common)
-        countdownTimer = countdown
-
+        sessionTimer.start(for: interval)
         updateMenu()
     }
 
     @objc private func toggleLoginItem() {
         do {
-            try LoginItem.toggle()
+            try loginItemManager.toggle()
+            if loginItemManager.needsApproval {
+                presentApprovalMessage()
+            }
         } catch {
             present(error: error)
         }
@@ -168,8 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startIndefiniteSession() {
-        invalidateTimers()
-        deadline = nil
+        sessionTimer.stop()
 
         if case .failure(let error) = sleepPreventer.start() {
             present(error: error)
@@ -178,23 +175,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func stopSession() {
         sleepPreventer.stop()
-        invalidateTimers()
-        deadline = nil
+        sessionTimer.stop()
         updateMenu()
     }
 
-    private func invalidateTimers() {
-        stopTimer?.invalidate()
-        stopTimer = nil
-        countdownTimer?.invalidate()
-        countdownTimer = nil
+    private func present(error: Error) {
+        present(message: error.localizedDescription)
     }
 
-    private func present(error: Error) {
+    private func presentApprovalMessage() {
+        present(
+            title: "Start at Login needs approval",
+            message: "Open System Settings → General → Login Items and allow PreventSleep, then try again."
+        )
+    }
+
+    private func present(title: String = "PreventSleep could not complete the action", message: String) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "PreventSleep could not complete the action"
-        alert.informativeText = error.localizedDescription
+        alert.messageText = title
+        alert.informativeText = message
         alert.addButton(withTitle: "OK")
 
         NSApp.activate(ignoringOtherApps: true)
@@ -203,20 +203,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateMenu() {
         let isPreventing = sleepPreventer.isPreventing
+        var remainingText: String?
 
-        if isPreventing, let deadline {
-            statusTextItem.title = "Awake: \(CountdownFormatter.string(from: deadline.timeIntervalSinceNow))"
+        if isPreventing, let deadline = sessionTimer.deadline {
+            let remaining = CountdownFormatter.string(from: deadline.timeIntervalSinceNow)
+            remainingText = remaining
+            statusTextItem.title = "Awake: \(remaining)"
         } else {
             statusTextItem.title = isPreventing ? "Awake: ON" : "Awake: OFF"
         }
 
         toggleItem.state = isPreventing ? .on : .off
-        loginItem.state = LoginItem.isEnabled ? .on : .off
+        loginMenuItem.title = loginItemManager.needsApproval ? "Start at Login (Approval Needed)" : "Start at Login"
+        loginMenuItem.state = loginItemManager.isEnabled ? .on : .off
+
+        let stateDescription: String
+        if let remainingText {
+            stateDescription = "Awake, \(remainingText) remaining"
+        } else {
+            stateDescription = isPreventing ? "Awake" : "Sleep allowed"
+        }
+
+        statusItem.button?.toolTip = "PreventSleep — \(stateDescription)"
+        statusItem.button?.setAccessibilityLabel("PreventSleep")
+        statusItem.button?.setAccessibilityValue(stateDescription)
+        statusItem.button?.setAccessibilityHelp("Keeps your Mac and display awake while enabled.")
 
         let symbolName = isPreventing ? "cup.and.saucer.fill" : "cup.and.saucer"
         statusItem.button?.image = NSImage(
             systemSymbolName: symbolName,
-            accessibilityDescription: isPreventing ? "Keeping the Mac awake" : "Sleep allowed"
+            accessibilityDescription: stateDescription
         )
     }
 }

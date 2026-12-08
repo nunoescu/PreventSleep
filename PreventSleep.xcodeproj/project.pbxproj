@@ -15,6 +15,9 @@
 		A1B2C3D4E5F60007 /* SleepPreventerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61011; };
 		A1B2C3D4E5F60008 /* CountdownFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61012; };
 		A1B2C3D4E5F60009 /* CountdownFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61013; };
+		A1B2C3D4E5F6000A /* SessionTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61014; };
+		A1B2C3D4E5F6000B /* SessionTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61015; };
+		A1B2C3D4E5F6000C /* LoginItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61016; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,6 +43,9 @@
 		A1B2C3D4E5F61011 /* SleepPreventerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepPreventerTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F61012 /* CountdownFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownFormatterTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F61013 /* CountdownFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownFormatter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F61014 /* SessionTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTimer.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F61015 /* SessionTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTimerTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F61016 /* LoginItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +80,7 @@
 			children = (
 				A1B2C3D4E5F61001 /* PreventSleepApp.swift */,
 				A1B2C3D4E5F61013 /* CountdownFormatter.swift */,
+				A1B2C3D4E5F61014 /* SessionTimer.swift */,
 				A1B2C3D4E5F61008 /* SleepPreventer.swift */,
 				A1B2C3D4E5F61009 /* LoginItem.swift */,
 				A1B2C3D4E5F61007 /* AppIcon.icns */,
@@ -98,6 +105,8 @@
 			children = (
 				A1B2C3D4E5F61011 /* SleepPreventerTests.swift */,
 				A1B2C3D4E5F61012 /* CountdownFormatterTests.swift */,
+				A1B2C3D4E5F61015 /* SessionTimerTests.swift */,
+				A1B2C3D4E5F61016 /* LoginItemTests.swift */,
 			);
 			path = PreventSleepTests;
 			sourceTree = "<group>";
@@ -204,6 +213,7 @@
 			files = (
 				A1B2C3D4E5F60001 /* PreventSleepApp.swift in Sources */,
 				A1B2C3D4E5F60009 /* CountdownFormatter.swift in Sources */,
+				A1B2C3D4E5F6000A /* SessionTimer.swift in Sources */,
 				A1B2C3D4E5F60005 /* SleepPreventer.swift in Sources */,
 				A1B2C3D4E5F60006 /* LoginItem.swift in Sources */,
 			);
@@ -215,6 +225,8 @@
 			files = (
 				A1B2C3D4E5F60007 /* SleepPreventerTests.swift in Sources */,
 				A1B2C3D4E5F60008 /* CountdownFormatterTests.swift in Sources */,
+				A1B2C3D4E5F6000B /* SessionTimerTests.swift in Sources */,
+				A1B2C3D4E5F6000C /* LoginItemTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -297,7 +309,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.preventsleep.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -319,7 +331,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.preventsleep.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -340,7 +352,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.preventsleep.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -361,7 +373,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.preventsleep.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
