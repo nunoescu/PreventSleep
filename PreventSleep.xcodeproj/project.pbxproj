@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		A1B2C3D4E5F60001 /* PreventSleepApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61001; };
-		A1B2C3D4E5F60002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61002; };
 		A1B2C3D4E5F60003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61003; };
 		A1B2C3D4E5F60004 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61007; };
 		A1B2C3D4E5F60005 /* SleepPreventer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61008; };
@@ -17,7 +16,6 @@
 
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F61001 /* PreventSleepApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreventSleepApp.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F61002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F61003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B2C3D4E5F61004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4E5F61005 /* PreventSleep.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PreventSleep.entitlements; sourceTree = "<group>"; };
@@ -50,7 +48,6 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D4E5F61001 /* PreventSleepApp.swift */,
-				A1B2C3D4E5F61002 /* ContentView.swift */,
 				A1B2C3D4E5F61008 /* SleepPreventer.swift */,
 				A1B2C3D4E5F61009 /* LoginItem.swift */,
 				A1B2C3D4E5F61007 /* AppIcon.icns */,
@@ -135,7 +132,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F60001 /* PreventSleepApp.swift in Sources */,
-				A1B2C3D4E5F60002 /* ContentView.swift in Sources */,
 				A1B2C3D4E5F60005 /* SleepPreventer.swift in Sources */,
 				A1B2C3D4E5F60006 /* LoginItem.swift in Sources */,
 			);

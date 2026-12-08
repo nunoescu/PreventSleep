@@ -1,77 +1,137 @@
+import AppKit
 import SwiftUI
 
 @main
 struct PreventSleepApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        Settings { EmptyView() }
+        Settings {
+            EmptyView()
+        }
     }
 }
 
-class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
-    private var sleepPreventer = SleepPreventer()
+    private let sleepPreventer = SleepPreventer()
+
+    private let statusTextItem = NSMenuItem(title: "Awake: OFF", action: nil, keyEquivalent: "")
+    private lazy var toggleItem = NSMenuItem(
+        title: "Keep Mac Awake",
+        action: #selector(toggleSleep),
+        keyEquivalent: ""
+    )
+    private lazy var loginItem = NSMenuItem(
+        title: "Start at Login",
+        action: #selector(toggleLoginItem),
+        keyEquivalent: ""
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-
-        if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "cup.and.saucer", accessibilityDescription: "PreventSleep")
-            button.image?.isTemplate = false
-        }
+        statusItem.button?.toolTip = "PreventSleep"
 
         setupMenu()
+        updateMenu()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        sleepPreventer.stop()
     }
 
     private func setupMenu() {
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Awake: OFF", action: nil, keyEquivalent: ""))
-        menu.addItem(NSMenuItem.separator())
 
-        let toggleItem = NSMenuItem(title: "Prevent Sleep", action: #selector(toggleSleep), keyEquivalent: "")
+        statusTextItem.isEnabled = false
+        menu.addItem(statusTextItem)
+        menu.addItem(.separator())
+
         toggleItem.target = self
-        toggleItem.state = .off
         menu.addItem(toggleItem)
+        menu.addItem(.separator())
 
-        menu.addItem(NSMenuItem.separator())
-
-        let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleLoginItem), keyEquivalent: "")
         loginItem.target = self
-        loginItem.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(loginItem)
+        menu.addItem(.separator())
 
-        menu.addItem(NSMenuItem.separator())
+        let aboutItem = NSMenuItem(
+            title: "About PreventSleep",
+            action: #selector(showAbout),
+            keyEquivalent: ""
+        )
+        aboutItem.target = self
+        menu.addItem(aboutItem)
 
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quitItem = NSMenuItem(
+            title: "Quit PreventSleep",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
         menu.addItem(quitItem)
 
         statusItem.menu = menu
     }
 
     @objc private func toggleSleep() {
-        sleepPreventer.toggle()
+        if case .failure(let error) = sleepPreventer.toggle() {
+            present(error: error)
+        }
         updateMenu()
     }
 
     @objc private func toggleLoginItem() {
-        LoginItem.toggle()
+        do {
+            try LoginItem.toggle()
+        } catch {
+            present(error: error)
+        }
         updateMenu()
     }
 
-    private func updateMenu() {
-        guard let menu = statusItem.menu else { return }
+    @objc private func showAbout() {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let alert = NSAlert()
+        alert.messageText = "PreventSleep \(version)"
+        alert.informativeText = """
+        A tiny menu bar utility that keeps your Mac and display awake.
 
-        let isPreventing = sleepPreventer.isPreventing
-        menu.item(at: 0)?.title = isPreventing ? "Awake: ON" : "Awake: OFF"
-        menu.item(at: 2)?.state = isPreventing ? .on : .off
-        menu.item(at: 4)?.state = LoginItem.isEnabled ? .on : .off
+        github.com/nunoescu/PreventSleep
+        """
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "GitHub")
 
-        if let button = statusItem.button {
-            let symbolName = isPreventing ? "cup.and.saucer.fill" : "cup.and.saucer"
-            button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "PreventSleep")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertSecondButtonReturn,
+           let url = URL(string: "https://github.com/nunoescu/PreventSleep") {
+            NSWorkspace.shared.open(url)
         }
+    }
+
+    private func present(error: Error) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "PreventSleep could not complete the action"
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle: "OK")
+
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
+
+    private func updateMenu() {
+        let isPreventing = sleepPreventer.isPreventing
+
+        statusTextItem.title = isPreventing ? "Awake: ON" : "Awake: OFF"
+        toggleItem.state = isPreventing ? .on : .off
+        loginItem.state = LoginItem.isEnabled ? .on : .off
+
+        let symbolName = isPreventing ? "cup.and.saucer.fill" : "cup.and.saucer"
+        statusItem.button?.image = NSImage(
+            systemSymbolName: symbolName,
+            accessibilityDescription: isPreventing ? "Keeping the Mac awake" : "Sleep allowed"
+        )
     }
 }
