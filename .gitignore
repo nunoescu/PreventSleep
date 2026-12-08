@@ -18,5 +18,3 @@ xcuserdata/
 # macOS
 .DS_Store
 
-# Local agent instructions (not part of the public repo)
-AGENTS.md
