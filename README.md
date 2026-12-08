@@ -22,15 +22,18 @@ assertions: one stops macOS from idle-sleeping, the other keeps the display on.
 Useful for downloads, long builds, presentations or remote sessions.
 
 <p align="center">
-  <img src="docs/menu-mockup.svg" width="720" alt="Illustration of the PreventSleep menu bar menu">
+  <img src="docs/screenshot-off.png" width="300" alt="PreventSleep menu with sleep prevention off">
+  <img src="docs/screenshot-on.png" width="300" alt="PreventSleep menu with sleep prevention on">
   <br>
-  <sub>Menu bar interface (illustration).</sub>
+  <sub>Real menu bar screenshots: off (left) and on (right).</sub>
 </p>
 
 ## Features
 
 - **One-click toggle** from the menu bar — no Dock icon, no window.
 - **System and display stay awake** while enabled.
+- **Timed sessions** — keep the Mac awake for 15 minutes, 30 minutes, 1 hour
+  or 2 hours, with a live countdown in the menu bar.
 - **Start at Login** using the modern `SMAppService` API.
 - **Native and dependency-free** — SwiftUI, AppKit, IOKit and ServiceManagement.
 - **Graceful failure** — if an assertion cannot be created, the app reports it
@@ -40,8 +43,9 @@ Useful for downloads, long builds, presentations or remote sessions.
 
 | File | Responsibility |
 | --- | --- |
-| `PreventSleepApp.swift` | Menu bar item, menu and app lifecycle |
+| `PreventSleepApp.swift` | Menu bar item, menu, timers and app lifecycle |
 | `SleepPreventer.swift` | Creates and releases the `IOPMAssertion`s |
+| `CountdownFormatter.swift` | Formats the remaining time of timed sessions |
 | `LoginItem.swift` | Registers the app as a login item |
 
 The core is two calls to `IOPMAssertionCreateWithName`:
@@ -79,12 +83,30 @@ xcodebuild \
 For daily use, copy `PreventSleep.app` to `/Applications` so **Start at Login**
 works reliably.
 
+Prebuilt universal builds are attached to the
+[latest release](https://github.com/nunoescu/PreventSleep/releases/latest).
+They are not notarized, so on first launch use **right-click → Open**.
+
+## Tests
+
+The project ships with 10 unit tests covering the assertion lifecycle and the
+countdown formatter:
+
+```bash
+xcodebuild test \
+  -project PreventSleep.xcodeproj \
+  -scheme PreventSleep \
+  -destination 'platform=macOS'
+```
+
 ## Usage
 
 1. Launch the app. A cup icon appears in the menu bar.
 2. Click it and choose **Keep Mac Awake**.
 3. The icon fills in and the status changes to **Awake: ON**.
-4. Toggle it again to let the Mac sleep normally.
+4. For a limited session, use **Keep Awake For** and pick a duration. The menu
+   bar shows the remaining time and the app stops by itself when it reaches zero.
+5. Toggle **Keep Mac Awake** again to let the Mac sleep normally.
 
 ## License
 

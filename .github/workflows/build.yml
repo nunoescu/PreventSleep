@@ -1,4 +1,4 @@
-name: Build
+name: Build & Test
 
 on:
   push:
@@ -7,18 +7,18 @@ on:
 
 jobs:
   build:
-    name: Build (macOS)
+    name: Build & Test (macOS)
     runs-on: macos-15
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Build
+      - name: Build and test
         run: |
           xcodebuild \
             -project PreventSleep.xcodeproj \
             -scheme PreventSleep \
-            -configuration Release \
+            -destination "platform=macOS" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            test

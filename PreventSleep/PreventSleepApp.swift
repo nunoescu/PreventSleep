@@ -13,8 +13,19 @@ struct PreventSleepApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private static let durations: [(title: String, interval: TimeInterval)] = [
+        ("15 Minutes", 15 * 60),
+        ("30 Minutes", 30 * 60),
+        ("1 Hour", 60 * 60),
+        ("2 Hours", 2 * 60 * 60),
+    ]
+
     private var statusItem: NSStatusItem!
     private let sleepPreventer = SleepPreventer()
+
+    private var stopTimer: Timer?
+    private var countdownTimer: Timer?
+    private var deadline: Date?
 
     private let statusTextItem = NSMenuItem(title: "Awake: OFF", action: nil, keyEquivalent: "")
     private lazy var toggleItem = NSMenuItem(
@@ -39,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        invalidateTimers()
         sleepPreventer.stop()
     }
 
@@ -51,6 +63,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         toggleItem.target = self
         menu.addItem(toggleItem)
+
+        let durationItem = NSMenuItem(title: "Keep Awake For", action: nil, keyEquivalent: "")
+        let durationMenu = NSMenu()
+        for duration in Self.durations {
+            let item = NSMenuItem(
+                title: duration.title,
+                action: #selector(startTimedSession(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = duration.interval
+            durationMenu.addItem(item)
+        }
+        durationItem.submenu = durationMenu
+        menu.addItem(durationItem)
+
         menu.addItem(.separator())
 
         loginItem.target = self
@@ -76,9 +104,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func toggleSleep() {
-        if case .failure(let error) = sleepPreventer.toggle() {
-            present(error: error)
+        if sleepPreventer.isPreventing {
+            stopSession()
+        } else {
+            startIndefiniteSession()
         }
+        updateMenu()
+    }
+
+    @objc private func startTimedSession(_ sender: NSMenuItem) {
+        guard let interval = sender.representedObject as? TimeInterval else { return }
+
+        if case .failure(let error) = sleepPreventer.start() {
+            present(error: error)
+            updateMenu()
+            return
+        }
+
+        invalidateTimers()
+        deadline = Date().addingTimeInterval(interval)
+
+        let stop = Timer(timeInterval: interval, repeats: false) { [weak self] _ in
+            self?.stopSession()
+        }
+        RunLoop.main.add(stop, forMode: .common)
+        stopTimer = stop
+
+        let countdown = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            self?.updateMenu()
+        }
+        RunLoop.main.add(countdown, forMode: .common)
+        countdownTimer = countdown
+
         updateMenu()
     }
 
@@ -110,6 +167,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func startIndefiniteSession() {
+        invalidateTimers()
+        deadline = nil
+
+        if case .failure(let error) = sleepPreventer.start() {
+            present(error: error)
+        }
+    }
+
+    private func stopSession() {
+        sleepPreventer.stop()
+        invalidateTimers()
+        deadline = nil
+        updateMenu()
+    }
+
+    private func invalidateTimers() {
+        stopTimer?.invalidate()
+        stopTimer = nil
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+    }
+
     private func present(error: Error) {
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -124,7 +204,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateMenu() {
         let isPreventing = sleepPreventer.isPreventing
 
-        statusTextItem.title = isPreventing ? "Awake: ON" : "Awake: OFF"
+        if isPreventing, let deadline {
+            statusTextItem.title = "Awake: \(CountdownFormatter.string(from: deadline.timeIntervalSinceNow))"
+        } else {
+            statusTextItem.title = isPreventing ? "Awake: ON" : "Awake: OFF"
+        }
+
         toggleItem.state = isPreventing ? .on : .off
         loginItem.state = LoginItem.isEnabled ? .on : .off
 
